@@ -7,6 +7,9 @@ const paperSchema = new mongoose.Schema({
   created: { type: Date, required: true },
 });
 
+paperSchema.index({ subject_labels: 1 });
+paperSchema.index({ created: 1 });
+
 const Paper = mongoose.model("Paper", paperSchema);
 
 export default Paper;
