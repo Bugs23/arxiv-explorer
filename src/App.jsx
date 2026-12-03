@@ -11,28 +11,21 @@ function App() {
   const [affiliationQuery, setAffiliationQuery] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [debouncedAffiliationQuery, setDebouncedAffiliationQuery] =
-    useState("");
+  const [debouncedAffiliationQuery, setDebouncedAffiliationQuery] = useState("");
   const [sortDirection, setSortDirection] = useState("desc");
 
   useEffect(() => {
-    const t = setTimeout(
-      () => setDebouncedAffiliationQuery(affiliationQuery),
-      300,
-    );
+    const t = setTimeout(() => setDebouncedAffiliationQuery(affiliationQuery), 300);
 
     return () => clearTimeout(t);
   }, [affiliationQuery]);
 
   const filteredPapers = useMemo(() => {
     return papers.filter((paper) => {
-      if (selectedSubject && !paper.subject_labels.includes(selectedSubject))
-        return false;
+      if (selectedSubject && !paper.subject_labels.includes(selectedSubject)) return false;
       if (debouncedAffiliationQuery) {
         const query = debouncedAffiliationQuery.toLowerCase();
-        const match = paper.affiliation.some((aff) =>
-          aff.toLowerCase().includes(query),
-        );
+        const match = paper.affiliation.some((aff) => aff.toLowerCase().includes(query));
         if (!match) return false;
       }
       if (dateFrom && paper.created.slice(0, 10) < dateFrom) return false;
@@ -81,7 +74,9 @@ function App() {
           created: item.created,
         };
       } else {
-        groups[groupKey].affiliation.push(item.author_affiliation);
+        if (!groups[groupKey].affiliation.includes(item.author_affiliation)) {
+          groups[groupKey].affiliation.push(item.author_affiliation);
+        }
       }
     }
     return Object.values(groups);
@@ -128,12 +123,12 @@ function App() {
         <h1 className="text-2xl font-bold">arXiv Explorer</h1>
         {loading && <p>Loading... </p>}
         {!loading && !error && (
-          <p>
-            Showing {Math.min(100, filteredPapers.length)} of{" "}
-            {filteredPapers.length} papers
+          <p aria-live="polite" aria-atomic="true">
+            Showing {Math.min(100, filteredPapers.length)} of {filteredPapers.length} papers
+            <span className="sr-only">, sorted {sortDirection === "desc" ? "newest first" : "oldest first"}</span>
           </p>
         )}
-        {error && <p>{error}</p>}
+        {error && <p role="alert">{error}</p>}
       </header>
       <main>
         <div className="flex flex-col md:flex-row gap-2 my-4">
@@ -143,11 +138,7 @@ function App() {
             </label>
             <select
               id="subject-filter"
-              className={`rounded-md border border-gray-300 px-3 py-2 text-sm ${
-                selectedSubject
-                  ? "border-blue-500 bg-blue-900 text-white"
-                  : "border-gray-300"
-              }`}
+              className={`rounded-md border border-gray-300 px-3 py-2 text-sm ${selectedSubject ? "border-blue-500 bg-blue-900 text-white" : "border-gray-300"}`}
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
             >
@@ -170,11 +161,7 @@ function App() {
             </label>
             <input
               id="affiliation-search-input"
-              className={`rounded-md border border-gray-300 px-3 py-2 text-sm ${
-                affiliationQuery
-                  ? "border-blue-500 bg-blue-900 text-white"
-                  : "border-gray-300"
-              }`}
+              className={`rounded-md border border-gray-300 px-3 py-2 text-sm ${affiliationQuery ? "border-blue-500 bg-blue-900 text-white" : "border-gray-300"}`}
               placeholder="Type to search... "
               value={affiliationQuery}
               onChange={(e) => setAffiliationQuery(e.target.value)}
@@ -187,11 +174,7 @@ function App() {
             <input
               type="date"
               id="date-from"
-              className={`rounded-md border border-gray-300 px-3 py-2 text-sm ${
-                dateFrom
-                  ? "border-blue-500 bg-blue-900 text-white"
-                  : "border-gray-300"
-              }`}
+              className={`rounded-md border border-gray-300 px-3 py-2 text-sm ${dateFrom ? "border-blue-500 bg-blue-900 text-white" : "border-gray-300"}`}
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
             />
@@ -204,11 +187,7 @@ function App() {
             <input
               type="date"
               id="date-to"
-              className={`rounded-md border border-gray-300 px-3 py-2 text-sm ${
-                dateTo
-                  ? "border-blue-500 bg-blue-900 text-white"
-                  : "border-gray-300"
-              }`}
+              className={`rounded-md border border-gray-300 px-3 py-2 text-sm ${dateTo ? "border-blue-500 bg-blue-900 text-white" : "border-gray-300"}`}
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
             />
@@ -216,11 +195,7 @@ function App() {
         </div>
         {loading && (
           <div className="flex justify-center my-8">
-            <div
-              className="h-24 w-24 animate-spin rounded-full border-4 border-solid border-blue-600 border-t-transparent"
-              role="status"
-              aria-label="Loading papers"
-            ></div>
+            <div className="h-24 w-24 animate-spin rounded-full border-4 border-solid border-blue-600 border-t-transparent" role="status" aria-label="Loading papers"></div>
           </div>
         )}
         {!loading && !error && (
@@ -228,16 +203,9 @@ function App() {
             <table className="min-w-full text-left border-collapse">
               <thead className="bg-gray-200">
                 <tr>
-                  <th scope="col" className="px-4 py-2 font-semibold">
-                    <button
-                      className="cursor-pointer"
-                      onClick={() =>
-                        setSortDirection((prev) =>
-                          prev === "desc" ? "asc" : "desc",
-                        )
-                      }
-                    >
-                      Date {sortDirection === "desc" ? "↓" : "↑"}
+                  <th scope="col" className="px-4 py-2 font-semibold" aria-sort={sortDirection === "desc" ? "descending" : "ascending"}>
+                    <button className="cursor-pointer" onClick={() => setSortDirection((prev) => (prev === "desc" ? "asc" : "desc"))}>
+                      Date <span aria-hidden="true">{sortDirection === "desc" ? "↓" : "↑"}</span>
                     </button>
                   </th>
                   <th scope="col" className="px-4 py-2 font-semibold">
@@ -254,29 +222,16 @@ function App() {
               <tbody>
                 {sortedPapers.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={4}
-                      className="px-4 py-8 text-center text-gray-500"
-                    >
+                    <td colSpan={4} className="px-4 py-8 text-center text-gray-500">
                       No papers match selected filters
                     </td>
                   </tr>
                 ) : (
                   sortedPapers.slice(0, 100).map((paper) => (
-                    <tr
-                      key={paper.id}
-                      className="border-b border-gray-200 even:bg-gray-50 hover:bg-gray-100 last:border-0 text-sm"
-                    >
+                    <tr key={paper.id} className="border-b border-gray-200 even:bg-gray-50 hover:bg-gray-100 last:border-0 text-sm">
+                      <td className="px-4 py-2 whitespace-nowrap">{paper.created.slice(0, 10)}</td>
                       <td className="px-4 py-2 whitespace-nowrap">
-                        {paper.created.slice(0, 10)}
-                      </td>
-                      <td className="px-4 py-2 whitespace-nowrap">
-                        <a
-                          className="text-blue-900 hover:underline focus:underline"
-                          href={`https://arxiv.org/abs/${paper.id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
+                        <a className="text-blue-900 hover:underline focus:underline" href={`https://arxiv.org/abs/${paper.id}`} target="_blank" rel="noopener noreferrer">
                           {paper.id}
                         </a>
                       </td>
@@ -290,10 +245,7 @@ function App() {
                       <td className="px-4 py-2 min-w-[240px] align-top">
                         <div className="flex flex-wrap gap-1">
                           {paper.subject_labels.map((subj) => (
-                            <span
-                              key={subj}
-                              className="inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-[.75em] text-gray-600 inset-ring inset-ring-gray-200"
-                            >
+                            <span key={subj} className="inline-flex items-center rounded-md bg-gray-100 px-2 py-1 text-[.75em] text-gray-600 inset-ring inset-ring-gray-200">
                               {subj}
                             </span>
                           ))}
