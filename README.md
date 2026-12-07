@@ -60,6 +60,30 @@ runtime rather than bundled, since it's too big to import.
   Default sort is newest-first; the Date column header toggles direction with
   the arrows.
 
+## User feedback
+
+I had friends and family use the app with a task: "act as a researcher looking
+for papers in a subject." Changes I made from what they told me:
+
+- A flat list of 145+ subjects was too long to scan, so I grouped them by
+  prefix.
+- They didn't want to scroll past older papers first, so newest-first became
+  the default sort.
+- They couldn't tell whether a narrow filter had zero matches or more results
+  past the 100-row cap, so I added a live count ("Showing 100 of N papers").
+
+## Accessibility
+
+Axe reports 0 issues and Lighthouse accessibility is 100. Manual testing with
+the keyboard and VoiceOver found problems the tools didn't, which I fixed:
+
+- The result count wasn't announced when filters changed. It now uses
+  `aria-live="polite"` with `aria-atomic="true"`, so screen readers read the
+  whole sentence, including the current sort order.
+- The Date header has `aria-sort`, and the arrow is hidden from screen readers.
+- Load errors use `role="alert"` so they're read right away.
+- Duplicate affiliations on the same paper are now removed when grouping.
+
 ## Tradeoffs & what I'd add
 
 - **Data loading.** The full dataset (358k records, 48MB) is fetched on page
