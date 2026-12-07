@@ -15,8 +15,8 @@ author affiliations, subjects, and publication dates. I built a table based
 interface for exploring it: three live filters (subject, affiliation, date
 range) and a sortable date column.
 
-I chose a table over charts on purpose. The exercise is about _interacting_ with
-the metadata, and a sortable, filterable list lets a user answer concrete
+I chose a table over charts on purpose. The goal is _interacting_ with the
+metadata, and a sortable, filterable list lets a user answer concrete
 questions like "what came out of this institution," "what's recent in this
 subject", directly without committing to a particular visualization up front.
 
@@ -79,19 +79,18 @@ runtime rather than bundled, since it's too big to import.
   pagination or windowed/virtualized rendering would let users navigate through
   the full set of results.
 
-- **Component structure.** Everything is in a single `App.jsx`. Given the time
-  limit, I kept it in one file. With more time I'd put the data utilities into a
+- **Component structure.** Everything is in a single `App.jsx`. I kept the first
+  version in one file to ship it quickly. With more time I'd put the data utilities into a
   `utils` and split the UI into `FilterBar` and `PapersTable` components for
   clear separation and to make it easier to test.
 
 - **Mobile.** The layout doesn't break on small screens. The filters stack, the
-  table scrolls horizontally, but I didn't have enough time for a true mobile
-  first redesign like card based rows instead of a wide table.
+  table scrolls horizontally, but I haven't done a true mobile first redesign
+  yet, like card based rows instead of a wide table.
 
 ## AI disclosure
 
-The exercise notes a preference for no AI tools, with disclosure if used. I used
-Claude during this build, and want to be specific about how.
+I used Claude during this build, and want to be specific about how.
 
 **What Claude did:**
 
@@ -117,7 +116,7 @@ implementation options.
 
 ## Time spent
 
-4 hours
+First version: 4 hours
 
 ## See also
 
